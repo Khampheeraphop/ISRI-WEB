@@ -61,8 +61,8 @@ async function uploadRewardImage(file: File) {
   if (!supabase) throw new Error("ยังไม่ได้ตั้งค่าการเชื่อมต่อระบบ");
   if (!["image/jpeg", "image/png"].includes(file.type))
     throw new Error("รองรับเฉพาะ JPG, JPEG และ PNG");
-  if (file.size > 3 * 1024 * 1024)
-    throw new Error("ไฟล์ต้องมีขนาดไม่เกิน 3 MB");
+  if (file.size > 10 * 1024 * 1024)
+    throw new Error("ไฟล์ต้องมีขนาดไม่เกิน 10 MB");
   const signed = await apiFetch<{
     data: { bucket: string; objectPath: string; token: string };
   }>("/uploads/reward-images", {

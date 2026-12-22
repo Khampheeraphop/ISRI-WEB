@@ -106,8 +106,8 @@ export async function uploadWorkOrderAttachments(files: File[]) {
     files.map(async (file): Promise<WorkOrderAttachment> => {
       if (!["image/jpeg", "image/png"].includes(file.type))
         throw new Error("รองรับเฉพาะไฟล์ JPG, JPEG และ PNG");
-      if (file.size > 3 * 1024 * 1024)
-        throw new Error("ไฟล์ต้องมีขนาดไม่เกิน 3 MB");
+      if (file.size > 10 * 1024 * 1024)
+        throw new Error("ไฟล์ต้องมีขนาดไม่เกิน 10 MB");
       const signed = await apiFetch<{
         data: { bucket: string; objectPath: string; token: string };
       }>("/uploads/work-order-attachments", {
