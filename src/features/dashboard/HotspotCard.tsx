@@ -6,7 +6,10 @@ import {
   MenuItem,
   Select,
   Typography,
+  useTheme,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import { EmptyState } from "../../components/base/EmptyState";
 import { MainCard } from "../../components/base/MainCard";
 import type { DashboardSummary } from "./dashboardApi";
 
@@ -16,7 +19,9 @@ const levels = {
   area: "พื้นที่",
   asset: "ชิ้นงาน",
 };
+
 export function HotspotCard({ data }: { data: DashboardSummary }) {
+  const theme = useTheme();
   const [level, setLevel] = useState<keyof typeof levels>("asset");
   const rows = data.hotspotGroups?.[level] ?? data.hotspots;
 
@@ -56,14 +61,14 @@ export function HotspotCard({ data }: { data: DashboardSummary }) {
               gridTemplateColumns: "32px minmax(0, 1fr) auto",
               gap: 1.75,
               alignItems: "center",
-              py: 1.35,
+              py: 1.25,
               borderBottom: index === rows.length - 1 ? 0 : 1,
               borderColor: "divider",
               transition: "background-color 0.15s ease",
               borderRadius: 1,
               px: 0.5,
               "&:hover": {
-                bgcolor: "rgba(75, 59, 134, 0.02)",
+                bgcolor: alpha(theme.palette.primary.main, 0.025),
               },
             }}
           >
@@ -77,13 +82,13 @@ export function HotspotCard({ data }: { data: DashboardSummary }) {
                 alignItems: "center",
                 justifyContent: "center",
                 fontWeight: 700,
-                fontSize: "0.8125rem",
+                fontSize: "0.8rem",
                 bgcolor:
                   index === 0
-                    ? "rgba(75, 59, 134, 0.12)"
+                    ? alpha(theme.palette.primary.main, 0.12)
                     : index < 3
-                      ? "rgba(75, 59, 134, 0.07)"
-                      : "rgba(0, 0, 0, 0.04)",
+                      ? alpha(theme.palette.primary.main, 0.07)
+                      : alpha(theme.palette.text.secondary, 0.08),
                 color: index < 3 ? "primary.main" : "text.secondary",
                 flexShrink: 0,
               }}
@@ -141,11 +146,10 @@ export function HotspotCard({ data }: { data: DashboardSummary }) {
           </Box>
         ))
       ) : (
-        <Box sx={{ py: 3, textAlign: "center" }}>
-          <Typography color="text.secondary">
-            ยังไม่พบจุดที่มีการแจ้งซ้ำในช่วงเวลาที่เลือก
-          </Typography>
-        </Box>
+        <EmptyState
+          message="ยังไม่พบจุดที่มีการแจ้งซ้ำในช่วงเวลาที่เลือก"
+          sx={{ py: 2 }}
+        />
       )}
     </MainCard>
   );

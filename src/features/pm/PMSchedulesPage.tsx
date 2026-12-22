@@ -20,11 +20,15 @@ import {
   CircularProgress,
   Stack,
   Typography,
+  useTheme,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { EmptyState } from "../../components/base/EmptyState";
 import { MainCard } from "../../components/base/MainCard";
+import { PageHeader } from "../../components/base/PageHeader";
 import { useAuth } from "../../hooks/useAuth";
 import { formatPMDate, getPMDueDetail } from "./pm.constants";
 import { getPMSchedules } from "./pmApi";
@@ -45,7 +49,7 @@ const statusColors = {
   cancelled: "default",
 } as const;
 
-function OverviewItem({
+function OverviewTile({
   icon,
   label,
   value,
@@ -56,68 +60,95 @@ function OverviewItem({
   value: number;
   tone?: "primary" | "warning" | "success";
 }) {
-  const colors = {
-    primary: { foreground: "#4B3B86", background: "rgba(75,59,134,0.09)" },
-    warning: { foreground: "#B66A15", background: "rgba(198,138,46,0.11)" },
-    success: { foreground: "#287557", background: "rgba(59,143,109,0.11)" },
-  }[tone];
+  const theme = useTheme();
+  const accent = theme.palette[tone].main;
 
   return (
-    <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", minWidth: 0 }}>
+    <MainCard
+      contentSx={{
+        px: 2.25,
+        py: 1.5,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 1.5,
+      }}
+      sx={{
+        borderLeft: "4px solid",
+        borderLeftColor: accent,
+      }}
+    >
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+          {label}
+        </Typography>
+        <Typography
+          variant="h4"
+          sx={{
+            mt: 0.25,
+            fontWeight: 700,
+            color: tone === "warning" && value > 0 ? "warning.main" : "text.primary",
+            lineHeight: 1.2,
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {value.toLocaleString("th-TH")} แผน
+        </Typography>
+      </Box>
       <Box
         sx={{
-          width: 44,
-          height: 44,
+          width: 40,
+          height: 40,
           display: "grid",
           placeItems: "center",
           flexShrink: 0,
           borderRadius: 1.75,
-          color: colors.foreground,
-          bgcolor: colors.background,
+          color: accent,
+          bgcolor: alpha(accent, 0.1),
         }}
       >
         {icon}
       </Box>
-      <Box>
-        <Typography variant="body2" color="text.secondary">
-          {label}
-        </Typography>
-        <Typography variant="h5" sx={{ lineHeight: 1.25 }}>
-          {value.toLocaleString("th-TH")} แผน
-        </Typography>
-      </Box>
-    </Stack>
+    </MainCard>
   );
 }
 
-function DateItem({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function DateItem({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
   return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: "center", minWidth: 0 }}>
-      <Box
-        sx={{
-          width: 34,
-          height: 34,
-          display: "grid",
-          placeItems: "center",
-          flexShrink: 0,
-          borderRadius: 1.25,
-          color: "primary.main",
-          bgcolor: "rgba(75,59,134,0.07)",
-        }}
-      >
+    <Box sx={{ minWidth: 0 }}>
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center", color: "text.secondary" }}>
         {icon}
-      </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" noWrap sx={{ fontSize: "0.72rem" }}>
           {label}
         </Typography>
-        <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>{value}</Typography>
-      </Box>
-    </Stack>
+      </Stack>
+      <Typography
+        variant="body2"
+        sx={{
+          mt: 0.25,
+          fontWeight: 600,
+          fontSize: "0.84rem",
+          lineHeight: 1.35,
+          fontVariantNumeric: "tabular-nums",
+          color: "text.primary",
+        }}
+      >
+        {value}
+      </Typography>
+    </Box>
   );
 }
 
 export function PMSchedulesPage() {
+  const theme = useTheme();
   const { profile } = useAuth();
   const schedules = useQuery({
     queryKey: ["pm-schedules"],
@@ -151,86 +182,55 @@ export function PMSchedulesPage() {
     );
 
   return (
-    <Stack spacing={2.5}>
-      <MainCard contentSx={{ p: 0 }} sx={{ overflow: "hidden" }}>
-        <Box
-          sx={{
-            px: { xs: 2.25, md: 3.25 },
-            py: { xs: 2.25, md: 2.75 },
-            display: "flex",
-            gap: 2,
-            alignItems: { xs: "flex-start", sm: "center" },
-            justifyContent: "space-between",
-            flexDirection: { xs: "column", sm: "row" },
-            background:
-              "linear-gradient(118deg, rgba(75,59,134,0.11) 0%, rgba(156,121,223,0.05) 58%, rgba(255,255,255,0) 100%)",
-          }}
-        >
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-            <Box
-              sx={{
-                width: 52,
-                height: 52,
-                display: "grid",
-                placeItems: "center",
-                flexShrink: 0,
-                borderRadius: 2,
-                color: "common.white",
-                bgcolor: "primary.main",
-                boxShadow: "0 8px 18px rgba(75,59,134,0.22)",
-              }}
-            >
-              <BuildOutlined />
-            </Box>
-            <Box>
-              <Typography variant="h3">แผนบำรุงรักษาเชิงป้องกัน</Typography>
-              <Typography color="text.secondary" sx={{ mt: 0.15 }}>
-                ติดตามกำหนดการ ผู้รับผิดชอบ และผลการทำ PM ในที่เดียว
-              </Typography>
-            </Box>
-          </Stack>
-          {isAdmin && (
+    <Stack spacing={2.5} sx={{ maxWidth: 1440, mx: "auto", width: "100%" }}>
+      <PageHeader
+        eyebrow="บำรุงรักษาเชิงป้องกัน"
+        title="แผนบำรุงรักษาเชิงป้องกัน"
+        subtitle={
+          <Typography variant="body2" color="text.secondary">
+            ติดตามกำหนดการ ผู้รับผิดชอบ และผลการทำ PM ในที่เดียว
+          </Typography>
+        }
+        actions={
+          isAdmin ? (
             <Button
               component={Link}
               to="/pm/new"
               variant="contained"
               startIcon={<AddOutlined />}
-              sx={{ flexShrink: 0 }}
             >
               ตั้งรอบ PM
             </Button>
-          )}
-        </Box>
-        <Box
-          sx={{
-            px: { xs: 2.25, md: 3.25 },
-            py: 2,
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
-            gap: { xs: 1.5, md: 3 },
-            borderTop: 1,
-            borderColor: "divider",
-          }}
-        >
-          <OverviewItem
-            icon={<AssignmentTurnedInOutlined />}
-            label="กำลังใช้งาน"
-            value={activeCount}
-            tone="success"
-          />
-          <OverviewItem
-            icon={<AccessTimeOutlined />}
-            label="ใกล้ถึงหรือเกินกำหนด"
-            value={attentionCount}
-            tone="warning"
-          />
-          <OverviewItem
-            icon={<EngineeringOutlined />}
-            label="ยังไม่มอบหมายช่าง"
-            value={unassignedCount}
-          />
-        </Box>
-      </MainCard>
+          ) : undefined
+        }
+      />
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" },
+          gap: 2,
+        }}
+      >
+        <OverviewTile
+          icon={<AssignmentTurnedInOutlined fontSize="small" />}
+          label="กำลังใช้งาน"
+          value={activeCount}
+          tone="success"
+        />
+        <OverviewTile
+          icon={<AccessTimeOutlined fontSize="small" />}
+          label="ใกล้ถึงหรือเกินกำหนด"
+          value={attentionCount}
+          tone="warning"
+        />
+        <OverviewTile
+          icon={<EngineeringOutlined fontSize="small" />}
+          label="ยังไม่มอบหมายช่าง"
+          value={unassignedCount}
+          tone="primary"
+        />
+      </Box>
 
       {schedules.isError && <Alert severity="error">ไม่สามารถโหลดแผน PM ได้</Alert>}
       {isAdmin && unassignedCount > 0 && (
@@ -242,81 +242,125 @@ export function PMSchedulesPage() {
 
       {!items.length && !schedules.isError && (
         <MainCard>
-          <Stack spacing={1} sx={{ py: 4, alignItems: "center", textAlign: "center" }}>
-            <CalendarMonthOutlined sx={{ fontSize: 48, color: "primary.light" }} />
-            <Typography variant="h5">ยังไม่มีแผน PM</Typography>
-            <Typography color="text.secondary">
-              {isAdmin
-                ? "เริ่มสร้างรอบตรวจเพื่อวางแผนบำรุงรักษาครุภัณฑ์"
-                : "ยังไม่มีแผนบำรุงรักษาเชิงป้องกันในขณะนี้"}
-            </Typography>
-            {isAdmin && (
-              <Button component={Link} to="/pm/new" variant="contained" startIcon={<AddOutlined />}>
-                ตั้งรอบ PM แรก
-              </Button>
-            )}
-          </Stack>
+          <EmptyState
+            icon={<CalendarMonthOutlined sx={{ fontSize: 42, color: "primary.light" }} />}
+            message={
+              <Stack spacing={0.5} sx={{ alignItems: "center" }}>
+                <Typography variant="h6" color="text.primary">
+                  ยังไม่มีแผน PM
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {isAdmin
+                    ? "เริ่มสร้างรอบตรวจเพื่อวางแผนบำรุงรักษาครุภัณฑ์"
+                    : "ยังไม่มีแผนบำรุงรักษาเชิงป้องกันในขณะนี้"}
+                </Typography>
+              </Stack>
+            }
+            action={
+              isAdmin ? (
+                <Button
+                  component={Link}
+                  to="/pm/new"
+                  variant="contained"
+                  startIcon={<AddOutlined />}
+                  sx={{ mt: 1 }}
+                >
+                  ตั้งรอบ PM แรก
+                </Button>
+              ) : undefined
+            }
+            sx={{ py: 3 }}
+          />
         </MainCard>
       )}
 
-      <Stack spacing={2}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            lg: "repeat(2, minmax(0, 1fr))",
+          },
+          gap: 2,
+          alignItems: "stretch",
+        }}
+      >
         {orderedItems.map((schedule) => {
           const due = getPMDueDetail(schedule);
           const needsAttention =
             schedule.status === "active" && (due.color === "warning" || due.color === "error");
+          const accentColor = needsAttention
+            ? due.color === "error"
+              ? "error.main"
+              : "warning.main"
+            : schedule.status === "active"
+              ? "success.main"
+              : "divider";
+
           return (
             <MainCard
               key={schedule.id}
-              contentSx={{ p: 0 }}
+              contentSx={{
+                p: 0,
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+              }}
               sx={{
+                height: "100%",
                 overflow: "hidden",
                 borderLeft: 4,
-                borderLeftColor: needsAttention
-                  ? due.color === "error"
-                    ? "error.main"
-                    : "warning.main"
-                  : schedule.status === "active"
-                    ? "success.main"
-                    : "divider",
+                borderLeftColor: accentColor,
+                transition: "box-shadow 0.15s ease",
+                "&:hover": {
+                  boxShadow: `0px 6px 20px ${alpha(theme.palette.primary.main, 0.08)}`,
+                },
               }}
             >
+              {/* Row 1: Asset Name + Location + Status Chips */}
               <Box
                 sx={{
-                  px: { xs: 2, md: 2.75 },
-                  py: 2,
+                  px: 2.25,
+                  py: 1.5,
                   display: "flex",
-                  gap: 2,
-                  alignItems: { xs: "flex-start", md: "center" },
+                  gap: 1.25,
+                  alignItems: "flex-start",
                   justifyContent: "space-between",
-                  flexDirection: { xs: "column", md: "row" },
                 }}
               >
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
+                <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", minWidth: 0 }}>
                   <Box
                     sx={{
-                      width: 46,
-                      height: 46,
+                      width: 38,
+                      height: 38,
                       display: "grid",
                       placeItems: "center",
                       flexShrink: 0,
-                      borderRadius: 1.75,
+                      borderRadius: 1.5,
                       color: "primary.main",
-                      bgcolor: "rgba(75,59,134,0.08)",
+                      bgcolor: alpha(theme.palette.primary.main, 0.08),
                     }}
                   >
-                    <BuildOutlined />
+                    <BuildOutlined fontSize="small" />
                   </Box>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="h5">{schedule.assetName}</Typography>
-                    <Stack direction="row" spacing={0.5} sx={{ mt: 0.2, alignItems: "center" }}>
-                      <LocationOnOutlined sx={{ fontSize: 17, color: "text.secondary" }} />
-                      <Typography variant="body2" color="text.secondary" noWrap>
+                    <Typography variant="h6" noWrap sx={{ lineHeight: 1.3 }}>
+                      {schedule.assetName}
+                    </Typography>
+                    <Stack direction="row" spacing={0.4} sx={{ mt: 0.15, alignItems: "center" }}>
+                      <LocationOnOutlined sx={{ fontSize: 15, color: "text.secondary", flexShrink: 0 }} />
+                      <Typography variant="caption" color="text.secondary" noWrap>
                         {schedule.locationLabel}
                       </Typography>
                     </Stack>
                   </Box>
                 </Stack>
-                <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
+                <Stack
+                  direction="row"
+                  spacing={0.5}
+                  useFlexGap
+                  sx={{ flexWrap: "wrap", justifyContent: "flex-end", flexShrink: 0 }}
+                >
                   <Chip
                     size="small"
                     label={statusLabels[schedule.status]}
@@ -327,86 +371,104 @@ export function PMSchedulesPage() {
                 </Stack>
               </Box>
 
+              {/* Row 2: Compact 4-Column Metadata Strip */}
               <Box
                 sx={{
-                  px: { xs: 2, md: 2.75 },
-                  py: 1.75,
+                  px: 2.25,
+                  py: 1.25,
                   display: "grid",
                   gridTemplateColumns: {
-                    xs: "1fr",
-                    sm: "repeat(2, minmax(0, 1fr))",
-                    lg: "repeat(4, minmax(0, 1fr))",
+                    xs: "repeat(2, minmax(0, 1fr))",
+                    sm: "repeat(4, minmax(0, 1fr))",
                   },
-                  gap: 2,
-                  bgcolor: "rgba(75,59,134,0.025)",
+                  gap: 1.25,
+                  bgcolor: alpha(theme.palette.background.default, 0.65),
                   borderTop: 1,
                   borderBottom: 1,
                   borderColor: "divider",
                 }}
               >
                 <DateItem
-                  icon={<EventRepeatOutlined sx={{ fontSize: 19 }} />}
+                  icon={<EventRepeatOutlined sx={{ fontSize: 14 }} />}
                   label="รอบตรวจ"
                   value={`ทุก ${schedule.intervalMonths} เดือน`}
                 />
                 <DateItem
-                  icon={<HistoryOutlined sx={{ fontSize: 19 }} />}
+                  icon={<HistoryOutlined sx={{ fontSize: 14 }} />}
                   label="ดำเนินการล่าสุด"
                   value={formatPMDate(schedule.lastDoneAt)}
                 />
                 <DateItem
-                  icon={<CalendarMonthOutlined sx={{ fontSize: 19 }} />}
+                  icon={<CalendarMonthOutlined sx={{ fontSize: 14 }} />}
                   label="ครบกำหนดครั้งถัดไป"
                   value={formatPMDate(schedule.nextDueAt)}
                 />
                 <DateItem
-                  icon={<AccessTimeOutlined sx={{ fontSize: 19 }} />}
+                  icon={<AccessTimeOutlined sx={{ fontSize: 14 }} />}
                   label="สิ้นสุดแผน"
                   value={schedule.endAt ? formatPMDate(schedule.endAt) : "ไม่กำหนด"}
                 />
               </Box>
 
+              {/* Row 3: Technician & Plan Details */}
               <Box
                 sx={{
-                  px: { xs: 2, md: 2.75 },
-                  py: 2,
+                  px: 2.25,
+                  py: 1.35,
                   display: "grid",
-                  gridTemplateColumns: { xs: "1fr", lg: "minmax(240px, 0.7fr) minmax(0, 1.3fr)" },
-                  gap: 2,
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "minmax(140px, 0.72fr) minmax(0, 1.28fr)",
+                  },
+                  gap: 1.5,
+                  flex: 1,
                 }}
               >
-                <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
-                  <PersonOutlined color="primary" sx={{ mt: 0.15 }} />
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: "flex-start", minWidth: 0 }}>
+                  <PersonOutlined color="primary" sx={{ fontSize: 18, mt: 0.15, flexShrink: 0 }} />
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: "0.72rem" }}>
                       ช่างผู้รับผิดชอบ
                     </Typography>
-                    <Typography sx={{ fontWeight: 600 }}>
+                    <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
                       {schedule.assignedTechnicianName ?? "ยังไม่มอบหมาย"}
                     </Typography>
                   </Box>
                 </Stack>
-                <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
-                  <DescriptionOutlined color="primary" sx={{ mt: 0.15 }} />
+                <Stack direction="row" spacing={0.75} sx={{ alignItems: "flex-start", minWidth: 0 }}>
+                  <DescriptionOutlined color="primary" sx={{ fontSize: 18, mt: 0.15, flexShrink: 0 }} />
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontSize: "0.72rem" }}>
                       รายละเอียดแผน
                     </Typography>
-                    <Typography sx={{ lineHeight: 1.55 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        lineHeight: 1.45,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
                       {schedule.planDetails || "ยังไม่ได้ระบุรายละเอียดแผน"}
                     </Typography>
                   </Box>
                 </Stack>
               </Box>
 
+              {/* Row 4: Compact Action Footer */}
               <Stack
-                direction={{ xs: "column", sm: "row" }}
+                direction="row"
                 spacing={1}
+                useFlexGap
                 sx={{
-                  px: { xs: 2, md: 2.75 },
-                  py: 1.5,
+                  mt: "auto",
+                  px: 2.25,
+                  py: 1.15,
+                  flexWrap: "wrap",
                   justifyContent: "flex-end",
-                  bgcolor: "rgba(75,59,134,0.018)",
+                  bgcolor: alpha(theme.palette.background.default, 0.35),
                   borderTop: 1,
                   borderColor: "divider",
                 }}
@@ -416,7 +478,8 @@ export function PMSchedulesPage() {
                     component={Link}
                     to={`/pm/${schedule.id}/complete`}
                     variant="contained"
-                    startIcon={<BuildOutlined />}
+                    size="small"
+                    startIcon={<BuildOutlined fontSize="small" />}
                   >
                     บันทึกผล PM
                   </Button>
@@ -426,13 +489,19 @@ export function PMSchedulesPage() {
                     component={Link}
                     to={`/pm/${schedule.id}/complete`}
                     variant="outlined"
-                    startIcon={<HistoryOutlined />}
+                    size="small"
+                    startIcon={<HistoryOutlined fontSize="small" />}
                   >
                     รายละเอียดและประวัติ
                   </Button>
                 )}
                 {(isAdmin || isTechnician) && (
-                  <Button component={Link} to={`/pm/${schedule.id}/edit`} variant="outlined">
+                  <Button
+                    component={Link}
+                    to={`/pm/${schedule.id}/edit`}
+                    variant="outlined"
+                    size="small"
+                  >
                     แก้ไขแผน
                   </Button>
                 )}
@@ -440,7 +509,7 @@ export function PMSchedulesPage() {
             </MainCard>
           );
         })}
-      </Stack>
+      </Box>
     </Stack>
   );
 }

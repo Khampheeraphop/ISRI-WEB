@@ -19,7 +19,9 @@ import {
   Stack,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import {
@@ -29,6 +31,7 @@ import {
   type Resolver,
 } from "react-hook-form";
 import * as yup from "yup";
+import { PageHeader } from "../../components/base/PageHeader";
 import type { SLARule } from "../../types/workOrder";
 import { getSlaRules, updateSlaRule } from "./slaApi";
 
@@ -65,8 +68,7 @@ const urgencyDetails: Record<
   {
     title: string;
     description: string;
-    color: string;
-    softColor: string;
+    tone: "error" | "warning" | "info";
     icon: ReactNode;
     order: number;
   }
@@ -74,24 +76,21 @@ const urgencyDetails: Record<
   critical: {
     title: "วิกฤต",
     description: "กระทบต่อความปลอดภัยหรือการรักษา",
-    color: "#B93C35",
-    softColor: "#FFF1F0",
+    tone: "error",
     icon: <CrisisAlertRounded />,
     order: 0,
   },
   urgent: {
     title: "เร่งด่วน",
     description: "ต้องเร่งดำเนินการภายในวันเดียวกัน",
-    color: "#A9660D",
-    softColor: "#FFF7E8",
+    tone: "warning",
     icon: <BoltRounded />,
     order: 1,
   },
   normal: {
     title: "ปกติ",
     description: "พื้นที่ยังใช้งานได้และไม่กระทบการรักษา",
-    color: "#356D9F",
-    softColor: "#EEF6FC",
+    tone: "info",
     icon: <AccessTimeRounded />,
     order: 2,
   },
@@ -117,12 +116,20 @@ function SummaryValue({ label, value }: { label: string; value: string }) {
   return (
     <Box sx={{ minWidth: 0 }}>
       <Typography
-        sx={{ color: "#6B627B", fontSize: ".72rem", lineHeight: 1.4 }}
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: "block", fontSize: "0.72rem", lineHeight: 1.4 }}
       >
         {label}
       </Typography>
       <Typography
-        sx={{ mt: 0.35, color: "#292139", fontSize: ".92rem", fontWeight: 700 }}
+        sx={{
+          mt: 0.35,
+          color: "text.primary",
+          fontSize: "0.92rem",
+          fontWeight: 700,
+          fontVariantNumeric: "tabular-nums",
+        }}
       >
         {value}
       </Typography>
@@ -141,7 +148,10 @@ function SlaRuleEditor({
   onSubmit: (values: SlaFormValues) => void;
   onInvalid: () => void;
 }) {
+  const theme = useTheme();
   const detail = urgencyDetails[rule.urgencyLevel];
+  const toneColor = theme.palette[detail.tone].main;
+  const softBg = alpha(toneColor, 0.1);
   const {
     control,
     handleSubmit,
@@ -166,13 +176,13 @@ function SlaRuleEditor({
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
-        border: "1px solid #DDD6E9",
-        borderTop: `4px solid ${detail.color}`,
+        border: 1,
+        borderColor: "divider",
+        borderTop: `4px solid ${toneColor}`,
         borderRadius: 2.5,
-        boxShadow: "0 8px 24px rgba(48,35,82,.055)",
       }}
     >
-      <Box sx={{ px: { xs: 2.25, sm: 2.75 }, py: 2.5 }}>
+      <Box sx={{ px: { xs: 2.25, sm: 2.75 }, py: 2.25 }}>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
           <Box
             sx={{
@@ -182,8 +192,8 @@ function SlaRuleEditor({
               display: "grid",
               placeItems: "center",
               borderRadius: 2,
-              color: detail.color,
-              bgcolor: detail.softColor,
+              color: toneColor,
+              bgcolor: softBg,
             }}
           >
             {detail.icon}
@@ -196,15 +206,17 @@ function SlaRuleEditor({
                 label={detail.title}
                 sx={{
                   height: 22,
-                  color: detail.color,
-                  bgcolor: detail.softColor,
-                  fontSize: ".68rem",
+                  color: toneColor,
+                  bgcolor: softBg,
+                  fontSize: "0.7rem",
                   fontWeight: 700,
                 }}
               />
             </Stack>
             <Typography
-              sx={{ mt: 0.45, color: "#665D75", fontSize: ".82rem", lineHeight: 1.55 }}
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 0.35, fontSize: "0.82rem", lineHeight: 1.5 }}
             >
               {detail.description}
             </Typography>
@@ -333,8 +345,9 @@ function SlaRuleEditor({
             mt: 2.25,
             p: 1.5,
             borderRadius: 2,
-            bgcolor: "#F8F6FB",
-            border: "1px solid #ECE7F3",
+            bgcolor: alpha(theme.palette.background.default, 0.7),
+            border: 1,
+            borderColor: "divider",
           }}
         >
           <SummaryValue
@@ -354,10 +367,10 @@ function SlaRuleEditor({
         <Stack
           direction="row"
           spacing={1}
-          sx={{ mt: 1.5, color: "#6B627B", alignItems: "center" }}
+          sx={{ mt: 1.5, color: "text.secondary", alignItems: "center" }}
         >
-          <StarsRounded sx={{ fontSize: 17, color: "#8064B3" }} />
-          <Typography sx={{ fontSize: ".75rem", lineHeight: 1.5 }}>
+          <StarsRounded sx={{ fontSize: 17, color: "primary.light" }} />
+          <Typography variant="caption" sx={{ fontSize: "0.75rem", lineHeight: 1.5 }}>
             มอบคะแนนแก่ผู้แจ้งเมื่อปิดงานสำเร็จ
           </Typography>
         </Stack>
@@ -368,11 +381,8 @@ function SlaRuleEditor({
           variant="contained"
           disabled={isSubmitting || !isDirty}
           sx={{
-            minHeight: 46,
-            mt: 2.5,
-            borderRadius: 2,
-            bgcolor: "#493783",
-            "&:hover": { bgcolor: "#39296F" },
+            minHeight: 44,
+            mt: 2.25,
           }}
         >
           {isSubmitting
@@ -387,6 +397,7 @@ function SlaRuleEditor({
 }
 
 export function SlaConfigPage() {
+  const theme = useTheme();
   const queryClient = useQueryClient();
   const rules = useQuery({ queryKey: ["sla-rules"], queryFn: getSlaRules });
   const [feedback, setFeedback] = useState<{
@@ -435,30 +446,16 @@ export function SlaConfigPage() {
   );
 
   return (
-    <Stack spacing={{ xs: 2.5, md: 3 }}>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={2}
-        sx={{
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", sm: "center" },
-        }}
-      >
-        <Box>
-          <Typography
-            variant="overline"
-            sx={{ color: "#654E98", fontWeight: 700, letterSpacing: ".08em" }}
-          >
-            การตั้งค่าระบบ
-          </Typography>
-          <Typography variant="h3" component="h1">
-            ตั้งค่า SLA
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+    <Stack spacing={{ xs: 2.5, md: 2.5 }} sx={{ maxWidth: 1440, mx: "auto", width: "100%" }}>
+      <PageHeader
+        eyebrow="การตั้งค่าระบบ"
+        title="ตั้งค่า SLA"
+        subtitle={
+          <Typography variant="body2" color="text.secondary">
             กำหนดกรอบเวลาการให้บริการและคะแนนตามระดับความเร่งด่วน
           </Typography>
-        </Box>
-      </Stack>
+        }
+      />
 
       {rules.isError && (
         <Alert severity="error">ไม่สามารถโหลดการตั้งค่า SLA ได้</Alert>
@@ -476,18 +473,19 @@ export function SlaConfigPage() {
           alignItems: "flex-start",
           gap: 1.25,
           p: { xs: 1.75, sm: 2 },
-          borderRadius: 2.5,
-          color: "#344865",
-          bgcolor: "#F3F8FC",
-          border: "1px solid #D8E8F3",
+          borderRadius: 2,
+          color: "text.primary",
+          bgcolor: alpha(theme.palette.info.main, 0.08),
+          border: 1,
+          borderColor: alpha(theme.palette.info.main, 0.25),
         }}
       >
-        <InfoOutlined sx={{ mt: "2px", color: "#3E6FA6", flex: "0 0 auto" }} />
+        <InfoOutlined sx={{ mt: "2px", color: "info.main", flex: "0 0 auto" }} />
         <Box>
-          <Typography sx={{ fontWeight: 700, fontSize: ".9rem" }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
             การเปลี่ยนแปลงมีผลกับงานใหม่เท่านั้น
           </Typography>
-          <Typography sx={{ mt: 0.25, fontSize: ".82rem", lineHeight: 1.65 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25, fontSize: "0.82rem", lineHeight: 1.6 }}>
             งานที่มอบหมายแล้วจะใช้กำหนดเวลาเดิม เพื่อรักษาความถูกต้องของประวัติการดำเนินงาน
           </Typography>
         </Box>

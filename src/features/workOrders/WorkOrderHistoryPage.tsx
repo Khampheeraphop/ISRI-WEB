@@ -20,7 +20,9 @@ import {
   Stack,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -45,6 +47,7 @@ const filters = [
   ["rejected", "ไม่รับรายการ"],
 ];
 export function WorkOrderHistoryPage() {
+  const theme = useTheme();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const search = params.get("q") ?? "";
@@ -105,8 +108,8 @@ export function WorkOrderHistoryPage() {
       value: "all",
       label: "รายการทั้งหมด",
       count: rows.length,
-      color: "#514091",
-      background: "#F0ECFA",
+      color: theme.palette.primary.main,
+      background: alpha(theme.palette.primary.main, 0.1),
       icon: <HistoryRounded />,
     },
     {
@@ -114,38 +117,37 @@ export function WorkOrderHistoryPage() {
       label: "กำลังดำเนินการ",
       count: rows.filter((row) => !["done", "rejected"].includes(row.status))
         .length,
-      color: "#2F6F9F",
-      background: "#EAF4FB",
+      color: theme.palette.info.main,
+      background: alpha(theme.palette.info.main, 0.1),
       icon: <AutorenewRounded />,
     },
     {
       value: "done",
       label: "ปิดงานแล้ว",
       count: rows.filter((row) => row.status === "done").length,
-      color: "#287357",
-      background: "#EAF7F1",
+      color: theme.palette.success.main,
+      background: alpha(theme.palette.success.main, 0.1),
       icon: <CheckCircleOutlineRounded />,
     },
     {
       value: "rejected",
       label: "ไม่รับรายการ",
       count: rows.filter((row) => row.status === "rejected").length,
-      color: "#B0443E",
-      background: "#FFF0EF",
+      color: theme.palette.error.main,
+      background: alpha(theme.palette.error.main, 0.1),
       icon: <CancelOutlined />,
     },
   ];
   return (
-    <Stack spacing={{ xs: 2, md: 2.5 }} sx={{ maxWidth: 1440, mx: "auto" }}>
+    <Stack spacing={{ xs: 2, md: 2.5 }} sx={{ maxWidth: 1440, mx: "auto", width: "100%" }}>
       <Paper
         variant="outlined"
         sx={{
-          p: { xs: 2.25, sm: 3 },
+          p: { xs: 2.25, sm: 2.75 },
           overflow: "hidden",
-          borderColor: "rgba(81,64,145,.16)",
+          borderColor: alpha(theme.palette.primary.main, 0.18),
           borderRadius: 2.5,
-          background:
-            "linear-gradient(120deg, rgba(81,64,145,.11), rgba(255,255,255,.98) 62%, rgba(231,242,251,.72))",
+          background: `linear-gradient(120deg, ${alpha(theme.palette.primary.main, 0.1)}, ${theme.palette.background.paper} 62%, ${alpha(theme.palette.info.main, 0.08)})`,
         }}
       >
         <Stack
@@ -155,16 +157,16 @@ export function WorkOrderHistoryPage() {
         >
           <Box
             sx={{
-              width: { xs: 48, sm: 56 },
-              height: { xs: 48, sm: 56 },
+              width: { xs: 46, sm: 52 },
+              height: { xs: 46, sm: 52 },
               flex: "0 0 auto",
               display: "grid",
               placeItems: "center",
               borderRadius: 2,
-              color: "#FFFFFF",
-              bgcolor: "#514091",
-              boxShadow: "0 10px 22px rgba(81,64,145,.22)",
-              "& .MuiSvgIcon-root": { fontSize: { xs: 26, sm: 30 } },
+              color: theme.palette.primary.contrastText,
+              bgcolor: "primary.main",
+              boxShadow: `0 8px 20px ${alpha(theme.palette.primary.main, 0.22)}`,
+              "& .MuiSvgIcon-root": { fontSize: { xs: 24, sm: 28 } },
             }}
           >
             <HistoryRounded />
@@ -172,11 +174,11 @@ export function WorkOrderHistoryPage() {
           <Box sx={{ minWidth: 0 }}>
             <Typography
               variant="h3"
-              sx={{ fontSize: { xs: "1.5rem", sm: "2rem" }, lineHeight: 1.25 }}
+              sx={{ fontSize: { xs: "1.45rem", sm: "1.75rem" }, lineHeight: 1.25 }}
             >
               ประวัติการดำเนินงาน
             </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>
               {scope} ตั้งแต่รับแจ้งจนถึงสิ้นสุดการดำเนินงาน
             </Typography>
           </Box>
@@ -207,12 +209,12 @@ export function WorkOrderHistoryPage() {
                 gap: 1,
                 textAlign: "left",
                 border: selected ? 2 : 1,
-                borderColor: selected ? item.color : "#E2DCEB",
+                borderColor: selected ? item.color : "divider",
                 borderRadius: 2.25,
                 bgcolor: "background.paper",
                 boxShadow: selected
-                  ? `0 9px 24px ${item.color}1F`
-                  : "0 5px 16px rgba(48,37,78,.04)",
+                  ? `0 8px 20px ${alpha(item.color, 0.14)}`
+                  : `0 2px 10px ${alpha(theme.palette.primary.main, 0.04)}`,
                 transition: "transform .15s ease, border-color .15s ease",
                 "&:hover": { transform: "translateY(-2px)", borderColor: item.color },
               }}
@@ -221,14 +223,15 @@ export function WorkOrderHistoryPage() {
                 <Typography
                   sx={{
                     color: item.color,
-                    fontSize: { xs: "1.35rem", sm: "1.65rem" },
+                    fontSize: { xs: "1.35rem", sm: "1.6rem" },
                     fontWeight: 700,
                     lineHeight: 1.1,
+                    fontVariantNumeric: "tabular-nums",
                   }}
                 >
                   {item.count.toLocaleString("th-TH")}
                 </Typography>
-                <Typography sx={{ mt: 0.75, color: "#61586E", fontSize: ".78rem" }}>
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 0.75, display: "block" }}>
                   {item.label}
                 </Typography>
               </Box>
@@ -255,9 +258,8 @@ export function WorkOrderHistoryPage() {
         variant="outlined"
         sx={{
           p: { xs: 1.5, sm: 2 },
-          borderColor: "#E0D9EA",
+          borderColor: "divider",
           borderRadius: 2.25,
-          boxShadow: "0 7px 20px rgba(48,37,78,.045)",
         }}
       >
         <Stack
@@ -297,7 +299,7 @@ export function WorkOrderHistoryPage() {
             ))}
           </TextField>
         </Stack>
-        <Typography sx={{ mt: 1.25, color: "#746B80", fontSize: ".76rem" }}>
+        <Typography variant="caption" color="text.secondary" sx={{ mt: 1.25, display: "block" }}>
           พบ {filtered.length.toLocaleString("th-TH")} จาก {rows.length.toLocaleString("th-TH")} รายการ
         </Typography>
       </Paper>
@@ -321,18 +323,17 @@ export function WorkOrderHistoryPage() {
                 key={row.id}
                 variant="outlined"
                 sx={{
-                  p: { xs: 2, sm: 2.5 },
-                  borderColor: "#E0D9EA",
+                  p: { xs: 2, sm: 2.25 },
+                  borderColor: "divider",
                   borderRadius: 2.25,
-                  boxShadow: "0 5px 18px rgba(48,37,78,.04)",
                   transition: "border-color .15s ease, box-shadow .15s ease",
                   "&:hover": {
-                    borderColor: "#B9ABD3",
-                    boxShadow: "0 9px 24px rgba(48,37,78,.075)",
+                    borderColor: "primary.light",
+                    boxShadow: `0 6px 20px ${alpha(theme.palette.primary.main, 0.08)}`,
                   },
                 }}
               >
-                <Stack spacing={1.75}>
+                <Stack spacing={1.5}>
                 <Stack
                   direction={{ xs: "column", sm: "row" }}
                   spacing={1}
@@ -342,7 +343,7 @@ export function WorkOrderHistoryPage() {
                   }}
                 >
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ color: "#514091", fontSize: ".76rem", fontWeight: 700 }}>
+                    <Typography variant="caption" color="primary.main" sx={{ fontWeight: 700 }}>
                       {row.ticketNumber}
                     </Typography>
                     <Typography variant="h6" sx={{ mt: 0.25 }}>
@@ -377,13 +378,13 @@ export function WorkOrderHistoryPage() {
                 </Typography>
                 <Box
                   sx={{
-                    bgcolor: "#F7F5FA",
+                    bgcolor: alpha(theme.palette.background.default, 0.7),
                     p: { xs: 1.5, sm: 1.75 },
                     borderRadius: 1.75,
-                    borderLeft: "3px solid #7C67B3",
+                    borderLeft: `3px solid ${theme.palette.primary.light}`,
                   }}
                 >
-                  <Typography sx={{ color: "#413667", fontWeight: 700 }}>
+                  <Typography sx={{ color: "primary.dark", fontWeight: 700 }}>
                     {activityEventLabel(row.latestEvent)}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
@@ -436,25 +437,25 @@ export function WorkOrderHistoryPage() {
             <Paper
               variant="outlined"
               sx={{
-                minHeight: 260,
-                p: { xs: 3, sm: 5 },
+                minHeight: 220,
+                p: { xs: 3, sm: 4 },
                 display: "grid",
                 placeItems: "center",
                 textAlign: "center",
-                borderColor: "#E0D9EA",
+                borderColor: "divider",
                 borderRadius: 2.5,
               }}
             >
               <Box>
               <Box
                 sx={{
-                  width: 58,
-                  height: 58,
+                  width: 54,
+                  height: 54,
                   mx: "auto",
                   display: "grid",
                   placeItems: "center",
-                  color: "#8577A5",
-                  bgcolor: "#F1EDF7",
+                  color: "primary.light",
+                  bgcolor: alpha(theme.palette.primary.main, 0.08),
                   borderRadius: "50%",
                 }}
               >

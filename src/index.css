@@ -4,7 +4,8 @@
 @import "@fontsource/anuphan/700.css";
 
 html {
-  background: #faf9fc;
+  background: #f2eef8;
+  font-family: "Anuphan", sans-serif;
 }
 body {
   margin: 0;

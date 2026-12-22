@@ -1,10 +1,12 @@
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Box, CircularProgress, useTheme } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import {
   DataGrid,
   type GridColDef,
   type DataGridProps,
   type GridValidRowModel,
 } from "@mui/x-data-grid";
+import { EmptyState } from "./base/EmptyState";
 
 interface GenericDataTableProps<T extends GridValidRowModel> extends Omit<
   DataGridProps<T>,
@@ -34,18 +36,16 @@ export function GenericDataTable<T extends GridValidRowModel>({
   pageSizeOptions = [10, 25, 50],
   ...dataGridProps
 }: GenericDataTableProps<T>) {
+  const theme = useTheme();
+
   if (loading)
     return (
-      <Box sx={{ display: "grid", minHeight: 220, placeItems: "center" }}>
+      <Box sx={{ display: "grid", minHeight: 180, placeItems: "center" }}>
         <CircularProgress size={28} />
       </Box>
     );
   if (!rows.length)
-    return (
-      <Box sx={{ py: 5, textAlign: "center" }}>
-        <Typography color="text.secondary">{emptyMessage}</Typography>
-      </Box>
-    );
+    return <EmptyState message={emptyMessage} sx={{ py: 4 }} />;
   return (
     <DataGrid
       rows={rows}
@@ -60,16 +60,17 @@ export function GenericDataTable<T extends GridValidRowModel>({
           ? { pagination: { paginationModel: { page: 0, pageSize: pageSizeOptions[0] ?? 10 } } }
           : undefined
       }
-      rowHeight={56}
-      columnHeaderHeight={52}
+      rowHeight={54}
+      columnHeaderHeight={48}
       {...dataGridProps}
       sx={{
         border: 0,
-        fontSize: "0.95rem",
+        fontSize: "0.9rem",
         "& .MuiDataGrid-columnHeaders": {
-          backgroundColor: "#F4F1FA",
-          fontSize: "0.95rem",
+          backgroundColor: alpha(theme.palette.primary.main, 0.055),
+          fontSize: "0.875rem",
           fontWeight: 600,
+          borderBottom: `1px solid ${theme.palette.divider}`,
         },
         "& .MuiDataGrid-columnHeader, & .MuiDataGrid-cell": {
           alignItems: "center",
@@ -79,7 +80,13 @@ export function GenericDataTable<T extends GridValidRowModel>({
           lineHeight: 1.25,
           whiteSpace: "normal",
         },
-        "& .MuiDataGrid-cell": { fontSize: "0.95rem" },
+        "& .MuiDataGrid-row:hover": {
+          backgroundColor: alpha(theme.palette.primary.main, 0.025),
+        },
+        "& .MuiDataGrid-cell": {
+          fontSize: "0.9rem",
+          borderColor: theme.palette.divider,
+        },
         "& .MuiDataGrid-cell[data-field='actions']": {
           justifyContent: "center",
         },
@@ -89,6 +96,9 @@ export function GenericDataTable<T extends GridValidRowModel>({
           justifyContent: "center",
           alignItems: "center",
           whiteSpace: "nowrap",
+        },
+        "& .MuiDataGrid-footerContainer": {
+          borderTop: `1px solid ${theme.palette.divider}`,
         },
       }}
     />

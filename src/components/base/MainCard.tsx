@@ -33,7 +33,6 @@ export function MainCard({
       sx={{
         border: 1,
         borderColor: "divider",
-        boxShadow: "none",
         overflow: "visible",
         ...sx,
       }}
@@ -49,21 +48,21 @@ export function MainCard({
               subheader: { component: "div" },
             }}
             sx={{
-              px: { xs: 2.5, md: 3.5 },
-              py: 2.5,
+              px: { xs: 2, md: 2.75 },
+              py: 1.75,
               "& .MuiCardHeader-action": { m: 0, alignSelf: "center" },
             }}
           />
           <Divider />
         </>
       )}
-      <CardContent sx={{ p: { xs: 2.5, md: 3.5 }, ...contentSx }}>
+      <CardContent sx={{ p: { xs: 2, md: 2.5 }, ...contentSx }}>
         {children}
       </CardContent>
       {footer && (
         <>
           <Divider />
-          <CardActions sx={{ px: { xs: 2.5, md: 3.5 }, py: 2 }}>
+          <CardActions sx={{ px: { xs: 2, md: 2.75 }, py: 1.5 }}>
             {footer}
           </CardActions>
         </>

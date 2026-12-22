@@ -1,6 +1,8 @@
 import { BuildCircleOutlined } from "@mui/icons-material";
-import { Box, Chip, Link, Stack, Typography } from "@mui/material";
+import { Box, Chip, Link, Stack, Typography, useTheme } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { Link as RouterLink } from "react-router-dom";
+import { EmptyState } from "../../components/base/EmptyState";
 import { MainCard } from "../../components/base/MainCard";
 import type { DashboardSummary } from "./dashboardApi";
 
@@ -20,6 +22,7 @@ function SummaryTile({
   value: number;
   tone?: string;
 }) {
+  const theme = useTheme();
   const isError = tone === "error.main";
   const isWarning = tone === "warning.main";
 
@@ -31,16 +34,16 @@ function SummaryTile({
         py: 1.25,
         border: 1,
         borderColor: isError
-          ? "rgba(193, 68, 58, 0.2)"
+          ? alpha(theme.palette.error.main, 0.25)
           : isWarning
-            ? "rgba(198, 138, 46, 0.2)"
+            ? alpha(theme.palette.warning.main, 0.25)
             : "divider",
         borderRadius: 1.5,
         bgcolor: isError
-          ? "rgba(193, 68, 58, 0.03)"
+          ? alpha(theme.palette.error.main, 0.04)
           : isWarning
-            ? "rgba(198, 138, 46, 0.03)"
-            : "rgba(242, 238, 248, 0.4)",
+            ? alpha(theme.palette.warning.main, 0.04)
+            : alpha(theme.palette.background.default, 0.65),
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
@@ -49,7 +52,7 @@ function SummaryTile({
       <Typography
         variant="caption"
         color="text.secondary"
-        sx={{ fontWeight: 500, fontSize: "0.8125rem" }}
+        sx={{ fontWeight: 500, fontSize: "0.8rem" }}
       >
         {label}
       </Typography>
@@ -71,6 +74,7 @@ function SummaryTile({
 }
 
 export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
+  const theme = useTheme();
   const overview = data ?? { overdueCount: 0, dueSoonCount: 0, items: [] };
   const dueItems = overview.items ?? [];
   const latestCompletions = overview.latestCompletions ?? [];
@@ -82,12 +86,11 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
     <MainCard
       title={
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-          <BuildCircleOutlined color="primary" />
+          <BuildCircleOutlined color="primary" fontSize="small" />
           <Typography variant="h6">แผน PM ที่ต้องติดตาม</Typography>
         </Stack>
       }
       subheader="สถานะ ณ ปัจจุบัน"
-      contentSx={{ p: { xs: 2, md: 2.5 } }}
     >
       {/* 1. PM Summary Metrics */}
       <Box
@@ -155,7 +158,6 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
                 color="warning"
                 variant="outlined"
                 label={`ยังไม่มอบหมาย ${unassignedCount} แผน`}
-                sx={{ fontWeight: 600, height: 24, fontSize: "0.75rem" }}
               />
             )}
           </Stack>
@@ -180,19 +182,19 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
                     sx={{
                       minWidth: 0,
                       px: 2,
-                      py: 1.5,
+                      py: 1.35,
                       border: 1,
                       borderColor: isOverdue
-                        ? "rgba(193, 68, 58, 0.25)"
+                        ? alpha(theme.palette.error.main, 0.25)
                         : "divider",
                       borderRadius: 1.5,
                       bgcolor: isOverdue
-                        ? "rgba(193, 68, 58, 0.02)"
+                        ? alpha(theme.palette.error.main, 0.03)
                         : "background.paper",
                       transition:
                         "box-shadow 0.15s ease, border-color 0.15s ease",
                       "&:hover": {
-                        boxShadow: "0px 3px 12px rgba(75, 59, 134, 0.06)",
+                        boxShadow: `0px 3px 12px ${alpha(theme.palette.primary.main, 0.06)}`,
                         borderColor: isOverdue
                           ? "error.main"
                           : "primary.light",
@@ -215,7 +217,7 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
                         to={`/pm/${item.id}/complete`}
                         sx={{
                           fontWeight: 600,
-                          fontSize: "0.9375rem",
+                          fontSize: "0.9rem",
                           color: "text.primary",
                           overflowWrap: "anywhere",
                           textDecoration: "none",
@@ -239,8 +241,6 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
                         }
                         sx={{
                           flexShrink: 0,
-                          fontWeight: 600,
-                          fontSize: "0.75rem",
                           height: 22,
                           "& .MuiChip-label": { px: 0.85 },
                         }}
@@ -249,7 +249,7 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
                     <Typography
                       variant="caption"
                       color="text.secondary"
-                      sx={{ display: "block", mt: 0.75, overflowWrap: "anywhere" }}
+                      sx={{ display: "block", mt: 0.6, overflowWrap: "anywhere" }}
                     >
                       {item.locationLabel}
                     </Typography>
@@ -260,17 +260,15 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
               <Box
                 sx={{
                   gridColumn: "1 / -1",
-                  py: 3,
-                  px: 2,
                   border: 1,
                   borderColor: "divider",
                   borderRadius: 1.5,
-                  textAlign: "center",
                 }}
               >
-                <Typography variant="body2" color="text.secondary">
-                  ไม่มีแผน PM ที่ครบกำหนดภายใน 30 วัน
-                </Typography>
+                <EmptyState
+                  message="ไม่มีแผน PM ที่ครบกำหนดภายใน 30 วัน"
+                  sx={{ py: 2.25 }}
+                />
               </Box>
             )}
           </Box>
@@ -284,7 +282,7 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
             border: 1,
             borderColor: "divider",
             borderRadius: 1.5,
-            bgcolor: "rgba(242, 238, 248, 0.3)",
+            bgcolor: alpha(theme.palette.background.default, 0.45),
             display: "flex",
             flexDirection: "column",
           }}
@@ -358,7 +356,6 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
                       {thaiDate.format(new Date(log.completedAt))} · {log.technicianName}
                     </Typography>
 
-                    {/* Read-only Result/Note - Visually light, no input-like border! */}
                     <Typography
                       variant="caption"
                       sx={{
@@ -368,7 +365,7 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
                         overflow: "hidden",
                         color: log.notes ? "text.primary" : "text.secondary",
                         fontStyle: log.notes ? "normal" : "italic",
-                        bgcolor: "rgba(255, 255, 255, 0.6)",
+                        bgcolor: alpha(theme.palette.background.paper, 0.7),
                         px: 1,
                         py: 0.4,
                         borderRadius: 0.75,
@@ -385,11 +382,10 @@ export function PmDueOverviewCard({ data }: { data?: DashboardSummary["pm"] }) {
               </Stack>
             </Box>
           ) : (
-            <Box sx={{ py: 3, textAlign: "center" }}>
-              <Typography variant="body2" color="text.secondary">
-                ยังไม่มีผลการดำเนินการในเดือนนี้
-              </Typography>
-            </Box>
+            <EmptyState
+              message="ยังไม่มีผลการดำเนินการในเดือนนี้"
+              sx={{ py: 2.25 }}
+            />
           )}
 
           {!!unassignedCount && (
