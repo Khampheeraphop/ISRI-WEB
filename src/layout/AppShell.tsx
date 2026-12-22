@@ -147,8 +147,14 @@ const menus: Record<Role, NavigationItem[]> = {
       to: "/activity-history",
       icon: <HistoryOutlined />,
     },
-    { label: "ตั้งค่า SLA", to: "/sla", icon: <TimerOutlined /> },
     { label: "แผน PM", to: "/pm", icon: <EventRepeatOutlined /> },
+    { label: "ตำแหน่งและ QR", to: "/locations", icon: <QrCode2Outlined /> },
+    {
+      label: "จัดการผู้ใช้",
+      to: "/users",
+      icon: <AdminPanelSettingsOutlined />,
+    },
+    { label: "ตั้งค่า SLA", to: "/sla", icon: <TimerOutlined /> },
     {
       label: "จัดการของรางวัล",
       to: "/rewards/manage",
@@ -165,12 +171,6 @@ const menus: Record<Role, NavigationItem[]> = {
       icon: <CampaignOutlined />,
     },
     { label: "อันดับแคมเปญ", to: "/campaigns", icon: <EmojiEventsOutlined /> },
-    {
-      label: "จัดการผู้ใช้",
-      to: "/users",
-      icon: <AdminPanelSettingsOutlined />,
-    },
-    { label: "ตำแหน่งและ QR", to: "/locations", icon: <QrCode2Outlined /> },
   ],
 };
 
