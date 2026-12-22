@@ -1,5 +1,6 @@
 import { CardGiftcardOutlined } from "@mui/icons-material";
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography, useTheme } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { MainCard } from "../../components/base/MainCard";
 import type { DashboardSummary } from "./dashboardApi";
 
@@ -8,6 +9,7 @@ export function IncentiveOverviewCard({
 }: {
   data?: DashboardSummary["incentives"];
 }) {
+  const theme = useTheme();
   const overview = data ?? {
     totalWalletPoints: 0,
     pointsIssued: 0,
@@ -33,7 +35,7 @@ export function IncentiveOverviewCard({
     <MainCard
       title={
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-          <CardGiftcardOutlined color="primary" />
+          <CardGiftcardOutlined color="primary" fontSize="small" />
           <Typography variant="h6">แรงจูงใจและของรางวัล</Typography>
         </Stack>
       }
@@ -50,16 +52,16 @@ export function IncentiveOverviewCard({
             xs: "1fr",
             sm: "repeat(2, minmax(0, 1fr))",
           },
-          gap: 2,
+          gap: 1.5,
         }}
       >
         {metrics.map((metric) => (
           <Box
             key={metric.label}
             sx={{
-              p: 2,
+              p: 1.75,
               borderRadius: 1.5,
-              bgcolor: "rgba(242, 238, 248, 0.45)",
+              bgcolor: alpha(theme.palette.background.default, 0.65),
               border: 1,
               borderColor: "divider",
               display: "flex",
@@ -70,13 +72,13 @@ export function IncentiveOverviewCard({
             <Typography
               variant="body2"
               color="text.secondary"
-              sx={{ fontWeight: 500 }}
+              sx={{ fontWeight: 500, fontSize: "0.84rem" }}
             >
               {metric.label}
             </Typography>
             <Box
               sx={{
-                mt: 1,
+                mt: 0.75,
                 display: "flex",
                 alignItems: "baseline",
                 gap: 0.75,

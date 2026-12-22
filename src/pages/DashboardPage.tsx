@@ -13,11 +13,15 @@ import {
   Skeleton,
   Stack,
   Typography,
+  useTheme,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import type { ApexOptions } from "apexcharts";
 import { lazy, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { EmptyState } from "../components/base/EmptyState";
 import { MainCard } from "../components/base/MainCard";
+import { PageHeader } from "../components/base/PageHeader";
 import {
   getDashboardSummary,
   getMonthlyReportingCounts,
@@ -40,18 +44,6 @@ const statusLabels: Record<string, string> = {
   pending_repair_approval: "รอตรวจรับงานซ่อม",
   done: "ปิดงาน",
   rejected: "ไม่รับรายการ",
-};
-
-const statusColors: Record<string, string> = {
-  submitted: "#647FA8",
-  pending_assignment: "#647FA8",
-  assigned: "#647FA8",
-  in_progress: "#C68A2E",
-  pending_parts_approval: "#C68A2E",
-  waiting_parts: "#9A80A8",
-  pending_repair_approval: "#C68A2E",
-  done: "#3B8F6D",
-  rejected: "#C1443A",
 };
 
 const thaiDateTime = new Intl.DateTimeFormat("th-TH", {
@@ -92,25 +84,15 @@ function AttentionCard({
   value: number;
   tone: "error" | "warning" | "info";
 }) {
-  const toneConfig = {
-    error: {
-      main: "error.main",
-      bg: "rgba(193, 68, 58, 0.08)",
-    },
-    warning: {
-      main: "warning.main",
-      bg: "rgba(198, 138, 46, 0.08)",
-    },
-    info: {
-      main: "info.main",
-      bg: "rgba(62, 111, 166, 0.08)",
-    },
-  }[tone];
+  const theme = useTheme();
+  const paletteTone = theme.palette[tone];
+  const isUrgent = value > 0;
 
   return (
     <MainCard
       contentSx={{
-        p: 2.5,
+        px: 2.25,
+        py: 1.75,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
@@ -118,23 +100,30 @@ function AttentionCard({
         height: "100%",
       }}
       sx={{
+        borderLeft: "4px solid",
+        borderLeftColor: paletteTone.main,
         transition: "box-shadow 0.2s ease, transform 0.2s ease",
         "&:hover": {
-          boxShadow: "0px 6px 20px rgba(75, 59, 134, 0.08)",
+          boxShadow: `0px 6px 20px ${alpha(theme.palette.primary.main, 0.08)}`,
         },
       }}
     >
       <Box sx={{ minWidth: 0 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+        <Typography
+          variant="body2"
+          color="text.secondary"
+          sx={{ fontWeight: 500, lineHeight: 1.35 }}
+        >
           {label}
         </Typography>
         <Typography
           variant="h3"
           sx={{
-            mt: 0.5,
+            mt: 0.35,
             fontWeight: 700,
-            color: "text.primary",
-            lineHeight: 1.1,
+            color: isUrgent ? `${tone}.main` : "text.primary",
+            lineHeight: 1.15,
+            fontVariantNumeric: "tabular-nums",
           }}
         >
           {value.toLocaleString("th-TH")}
@@ -142,14 +131,14 @@ function AttentionCard({
       </Box>
       <Box
         sx={{
-          width: 50,
-          height: 50,
+          width: 44,
+          height: 44,
           borderRadius: 2,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          bgcolor: toneConfig.bg,
-          color: toneConfig.main,
+          bgcolor: alpha(paletteTone.main, isUrgent ? 0.12 : 0.08),
+          color: `${tone}.main`,
           flexShrink: 0,
         }}
       >
@@ -161,15 +150,16 @@ function AttentionCard({
 
 function DashboardLoading() {
   return (
-    <Stack spacing={3} sx={{ maxWidth: 1440, mx: "auto", width: "100%" }}>
-      <Skeleton variant="rounded" height={92} />
-      <Skeleton variant="rounded" height={108} />
+    <Stack spacing={2.5} sx={{ maxWidth: 1440, mx: "auto", width: "100%" }}>
+      <Skeleton variant="rounded" height={84} />
+      <Skeleton variant="rounded" height={88} />
       <Skeleton variant="rounded" height={390} />
     </Stack>
   );
 }
 
 export function DashboardPage() {
+  const theme = useTheme();
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Bangkok",
     year: "numeric",
@@ -198,22 +188,47 @@ export function DashboardPage() {
     [summary?.statusCounts],
   );
 
+  const hasStatusData = Boolean(
+    summary?.statusCounts.some((item) => item.count > 0),
+  );
+
+  const statusColorMap = useMemo<Record<string, string>>(
+    () => ({
+      submitted: theme.palette.info.main,
+      pending_assignment: theme.palette.info.main,
+      assigned: theme.palette.info.main,
+      in_progress: theme.palette.warning.main,
+      pending_parts_approval: theme.palette.warning.main,
+      waiting_parts: theme.palette.secondary.main,
+      pending_repair_approval: theme.palette.warning.main,
+      done: theme.palette.success.main,
+      rejected: theme.palette.error.main,
+    }),
+    [theme.palette],
+  );
+
   const statusOptions = useMemo<ApexOptions>(
     () => ({
-      chart: { fontFamily: "Anuphan, sans-serif", toolbar: { show: false } },
+      chart: { fontFamily: theme.typography.fontFamily, toolbar: { show: false } },
       labels: (summary?.statusCounts ?? []).map(
         (item) => statusLabels[item.status] ?? item.status,
       ),
       colors: (summary?.statusCounts ?? []).map(
-        (item) => statusColors[item.status] ?? "#756E88",
+        (item) => statusColorMap[item.status] ?? theme.palette.text.secondary,
       ),
       dataLabels: { enabled: false },
       legend: { show: false },
-      stroke: { colors: ["#FFFFFF"], width: 3 },
+      stroke: { colors: [theme.palette.background.paper], width: 3 },
       plotOptions: { pie: { donut: { size: "70%" } } },
       tooltip: { y: { formatter: (value) => `${value} รายการ` } },
     }),
-    [summary?.statusCounts],
+    [
+      summary?.statusCounts,
+      statusColorMap,
+      theme.palette.background.paper,
+      theme.palette.text.secondary,
+      theme.typography.fontFamily,
+    ],
   );
 
   if (summaryQuery.isLoading || reportingRateQuery.isLoading)
@@ -231,38 +246,16 @@ export function DashboardPage() {
 
   return (
     <Box sx={{ maxWidth: 1440, mx: "auto", width: "100%" }}>
-      <Stack spacing={3}>
-        {/* Page Header */}
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", md: "center" },
-            flexDirection: { xs: "column", md: "row" },
-            gap: 2,
-          }}
-        >
-          <Box>
-            <Typography
-              variant="caption"
-              sx={{
-                fontWeight: 600,
-                letterSpacing: "0.06em",
-                color: "primary.main",
-                textTransform: "uppercase",
-                display: "block",
-                mb: 0.5,
-              }}
-            >
-              ภาพรวมระบบ
-            </Typography>
-            <Typography variant="h3" sx={{ fontWeight: 700, letterSpacing: "-0.02em" }}>
-              ภาพรวมการดำเนินงาน
-            </Typography>
+      <Stack spacing={2.5}>
+        {/* Page Header & Filter Row */}
+        <PageHeader
+          eyebrow="ภาพรวมระบบ"
+          title="ภาพรวมการดำเนินงาน"
+          subtitle={
             <Stack
               direction={{ xs: "column", sm: "row" }}
-              spacing={{ xs: 0.5, sm: 1.5 }}
-              sx={{ mt: 0.75, alignItems: { xs: "flex-start", sm: "center" } }}
+              spacing={{ xs: 0.5, sm: 1.25 }}
+              sx={{ alignItems: { xs: "flex-start", sm: "center" } }}
             >
               <Typography variant="body2" color="text.secondary">
                 สรุปข้อมูลเดือน{months[month - 1]} {year + 543} · อัปเดต{" "}
@@ -283,104 +276,120 @@ export function DashboardPage() {
                 สถิติรายงานและ KPI ใช้เดือนที่เลือก ส่วนงานค้างและกำหนดแผน PM แสดงสถานะปัจจุบัน
               </Typography>
             </Stack>
-          </Box>
+          }
+          actions={
+            <>
+              <FormControl size="small" sx={{ minWidth: { xs: 120, sm: 140 } }}>
+                <InputLabel id="dashboard-month">เดือน</InputLabel>
+                <Select
+                  labelId="dashboard-month"
+                  label="เดือน"
+                  value={month}
+                  onChange={(event) => setMonth(Number(event.target.value))}
+                >
+                  {months.map((label, index) => (
+                    <MenuItem
+                      key={label}
+                      value={index + 1}
+                      disabled={year === currentYear && index + 1 > currentMonth}
+                    >
+                      {label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl size="small" sx={{ minWidth: { xs: 90, sm: 110 } }}>
+                <InputLabel id="dashboard-year">ปี</InputLabel>
+                <Select
+                  labelId="dashboard-year"
+                  label="ปี"
+                  value={year}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    setYear(value);
+                    if (value === currentYear && month > currentMonth)
+                      setMonth(currentMonth);
+                  }}
+                >
+                  {[currentYear, currentYear - 1, currentYear - 2].map((item) => (
+                    <MenuItem key={item} value={item}>
+                      {item + 543}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </>
+          }
+        />
 
-          {/* Month / Year Filters */}
+        {/* Tier 1: Actionable KPI Cards (Real-time Current Status) */}
+        <Box>
           <Stack
             direction="row"
-            spacing={1.5}
+            spacing={0.75}
+            sx={{ alignItems: "center", mb: 1 }}
+          >
+            <Box
+              sx={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                bgcolor: "primary.main",
+              }}
+            />
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ fontWeight: 600 }}
+            >
+              สถานะปัจจุบัน
+            </Typography>
+          </Stack>
+          <Box
             sx={{
-              alignSelf: { xs: "stretch", sm: "auto" },
-              alignItems: "center",
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(3, minmax(0, 1fr))",
+              },
+              gap: 2,
             }}
           >
-            <FormControl size="small" sx={{ minWidth: { xs: 120, sm: 140 } }}>
-              <InputLabel id="dashboard-month">เดือน</InputLabel>
-              <Select
-                labelId="dashboard-month"
-                label="เดือน"
-                value={month}
-                onChange={(event) => setMonth(Number(event.target.value))}
-              >
-                {months.map((label, index) => (
-                  <MenuItem
-                    key={label}
-                    value={index + 1}
-                    disabled={year === currentYear && index + 1 > currentMonth}
-                  >
-                    {label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <FormControl size="small" sx={{ minWidth: { xs: 90, sm: 110 } }}>
-              <InputLabel id="dashboard-year">ปี</InputLabel>
-              <Select
-                labelId="dashboard-year"
-                label="ปี"
-                value={year}
-                onChange={(event) => {
-                  const value = Number(event.target.value);
-                  setYear(value);
-                  if (value === currentYear && month > currentMonth)
-                    setMonth(currentMonth);
-                }}
-              >
-                {[currentYear, currentYear - 1, currentYear - 2].map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item + 543}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Stack>
+            <AttentionCard
+              icon={<AssignmentLateOutlined fontSize="medium" />}
+              label="เกิน SLA"
+              value={summary.attention.overdue}
+              tone="error"
+            />
+            <AttentionCard
+              icon={<HourglassTopOutlined fontSize="medium" />}
+              label="ใกล้เกิน SLA ภายใน 24 ชม."
+              value={summary.attention.nearDue}
+              tone="warning"
+            />
+            <AttentionCard
+              icon={<PersonAddAltOutlined fontSize="medium" />}
+              label="รอมอบหมายงาน"
+              value={summary.attention.pendingAssignment}
+              tone="info"
+            />
+          </Box>
         </Box>
 
-        {/* KPI Summary Cards */}
+        {/* Tier 2 & 3: Main Content Asymmetric 2-Column Grid (~65% / ~35%) */}
         <Box
           sx={{
             display: "grid",
             gridTemplateColumns: {
               xs: "1fr",
-              sm: "repeat(3, minmax(0, 1fr))",
+              lg: "minmax(0, 1.85fr) minmax(320px, 1fr)",
             },
             gap: 2.5,
-          }}
-        >
-          <AttentionCard
-            icon={<AssignmentLateOutlined fontSize="medium" />}
-            label="เกิน SLA"
-            value={summary.attention.overdue}
-            tone="error"
-          />
-          <AttentionCard
-            icon={<HourglassTopOutlined fontSize="medium" />}
-            label="ใกล้เกิน SLA ภายใน 24 ชม."
-            value={summary.attention.nearDue}
-            tone="warning"
-          />
-          <AttentionCard
-            icon={<PersonAddAltOutlined fontSize="medium" />}
-            label="รอมอบหมายงาน"
-            value={summary.attention.pendingAssignment}
-            tone="info"
-          />
-        </Box>
-
-        {/* Main Content 2-Column Grid */}
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              lg: "minmax(0, 1.42fr) minmax(360px, .92fr)",
-            },
-            gap: 3,
             alignItems: "start",
           }}
         >
-          {/* Left Column */}
-          <Stack spacing={3}>
+          {/* Left Column (~65%) */}
+          <Stack spacing={2.5} sx={{ minWidth: 0 }}>
             <ReportingRateCard
               data={reportingRateQuery.data}
               error={
@@ -390,29 +399,36 @@ export function DashboardPage() {
               }
             />
 
-            {/* Performance Section */}
+            {/* Performance Section (SLA KPIs) */}
             <MainCard
               title={
                 <Typography variant="h6">ประสิทธิภาพการดำเนินงาน</Typography>
               }
               subheader="ตัวชี้วัดความเร็วและคุณภาพการตอบสนองตาม SLA ของเดือนที่เลือก"
+              sx={{
+                "& .MuiCardHeader-root": {
+                  px: { xs: 2, md: 2.75 },
+                  py: 1.75,
+                },
+              }}
+              contentSx={{ p: { xs: 2, md: 2.25 } }}
             >
               <Box
                 sx={{
                   display: "grid",
                   gridTemplateColumns: {
                     xs: "1fr",
-                    sm: "repeat(2, 1fr)",
-                    lg: "repeat(4, 1fr)",
+                    sm: "repeat(2, minmax(0, 1fr))",
+                    md: "repeat(4, minmax(0, 1fr))",
                   },
-                  gap: 2,
+                  gap: 1.5,
                 }}
               >
                 <Box
                   sx={{
-                    p: 2,
+                    p: 1.75,
                     borderRadius: 1.5,
-                    bgcolor: "rgba(242, 238, 248, 0.45)",
+                    bgcolor: alpha(theme.palette.background.default, 0.65),
                     border: 1,
                     borderColor: "divider",
                     display: "flex",
@@ -420,16 +436,21 @@ export function DashboardPage() {
                     justifyContent: "space-between",
                   }}
                 >
-                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontWeight: 500, fontSize: "0.84rem", lineHeight: 1.35 }}
+                  >
                     ตอบรับภายใน SLA
                   </Typography>
                   <Typography
                     variant="h4"
                     sx={{
-                      mt: 1,
+                      mt: 0.75,
                       fontWeight: 700,
                       color: "text.primary",
                       letterSpacing: "-0.01em",
+                      fontVariantNumeric: "tabular-nums",
                     }}
                   >
                     {summary.sla.responseOnTimeRate === null
@@ -440,9 +461,9 @@ export function DashboardPage() {
 
                 <Box
                   sx={{
-                    p: 2,
+                    p: 1.75,
                     borderRadius: 1.5,
-                    bgcolor: "rgba(242, 238, 248, 0.45)",
+                    bgcolor: alpha(theme.palette.background.default, 0.65),
                     border: 1,
                     borderColor: "divider",
                     display: "flex",
@@ -450,16 +471,21 @@ export function DashboardPage() {
                     justifyContent: "space-between",
                   }}
                 >
-                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontWeight: 500, fontSize: "0.84rem", lineHeight: 1.35 }}
+                  >
                     เวลาเฉลี่ยในการตอบรับ
                   </Typography>
                   <Typography
                     variant="h4"
                     sx={{
-                      mt: 1,
+                      mt: 0.75,
                       fontWeight: 700,
                       color: "text.primary",
                       letterSpacing: "-0.01em",
+                      fontVariantNumeric: "tabular-nums",
                     }}
                   >
                     {minutesLabel(summary.sla.averageResponseMinutes)}
@@ -468,9 +494,9 @@ export function DashboardPage() {
 
                 <Box
                   sx={{
-                    p: 2,
+                    p: 1.75,
                     borderRadius: 1.5,
-                    bgcolor: "rgba(242, 238, 248, 0.45)",
+                    bgcolor: alpha(theme.palette.background.default, 0.65),
                     border: 1,
                     borderColor: "divider",
                     display: "flex",
@@ -478,16 +504,21 @@ export function DashboardPage() {
                     justifyContent: "space-between",
                   }}
                 >
-                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontWeight: 500, fontSize: "0.84rem", lineHeight: 1.35 }}
+                  >
                     ปิดงานภายใน SLA
                   </Typography>
                   <Typography
                     variant="h4"
                     sx={{
-                      mt: 1,
+                      mt: 0.75,
                       fontWeight: 700,
                       color: "text.primary",
                       letterSpacing: "-0.01em",
+                      fontVariantNumeric: "tabular-nums",
                     }}
                   >
                     {summary.sla.resolutionOnTimeRate === null
@@ -498,9 +529,9 @@ export function DashboardPage() {
 
                 <Box
                   sx={{
-                    p: 2,
+                    p: 1.75,
                     borderRadius: 1.5,
-                    bgcolor: "rgba(242, 238, 248, 0.45)",
+                    bgcolor: alpha(theme.palette.background.default, 0.65),
                     border: 1,
                     borderColor: "divider",
                     display: "flex",
@@ -508,16 +539,21 @@ export function DashboardPage() {
                     justifyContent: "space-between",
                   }}
                 >
-                  <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontWeight: 500, fontSize: "0.84rem", lineHeight: 1.35 }}
+                  >
                     เวลาเฉลี่ยในการปิดงาน
                   </Typography>
                   <Typography
                     variant="h4"
                     sx={{
-                      mt: 1,
+                      mt: 0.75,
                       fontWeight: 700,
                       color: "text.primary",
                       letterSpacing: "-0.01em",
+                      fontVariantNumeric: "tabular-nums",
                     }}
                   >
                     {minutesLabel(
@@ -534,37 +570,47 @@ export function DashboardPage() {
             <IncentiveOverviewCard data={summary.incentives} />
           </Stack>
 
-          {/* Right Column */}
-          <Stack spacing={3}>
+          {/* Right Column (~35%) */}
+          <Stack spacing={2.5} sx={{ minWidth: 0 }}>
             {/* Status Distribution */}
             <MainCard
               title={
                 <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-                  <LocationOnOutlined color="primary" />
+                  <LocationOnOutlined color="primary" fontSize="small" />
                   <Typography variant="h6">สถานะงานในช่วงเวลา</Typography>
                 </Stack>
               }
               subheader="ภาพรวมสถานะของรายการที่แจ้งในเดือนที่เลือก"
+              sx={{
+                "& .MuiCardHeader-root": {
+                  px: { xs: 2, md: 2.5 },
+                  py: 1.75,
+                },
+              }}
+              contentSx={{
+                px: { xs: 2, md: 2.5 },
+                py: hasStatusData ? 2 : 1.75,
+              }}
             >
-              {summary.statusCounts.some((item) => item.count > 0) ? (
+              {hasStatusData ? (
                 <Box
                   sx={{
                     display: "grid",
-                    gridTemplateColumns: { xs: "1fr", sm: "170px minmax(0, 1fr)" },
+                    gridTemplateColumns: { xs: "1fr", sm: "156px minmax(0, 1fr)" },
                     alignItems: "center",
-                    gap: 2.5,
+                    gap: 2,
                   }}
                 >
                   <Box sx={{ display: "flex", justifyContent: "center" }}>
                     <DashboardChart
                       type="donut"
-                      height={200}
-                      width={170}
+                      height={180}
+                      width={156}
                       options={statusOptions}
                       series={summary.statusCounts.map((item) => item.count)}
                     />
                   </Box>
-                  <Stack spacing={1} sx={{ minWidth: 0 }}>
+                  <Stack spacing={0.75} sx={{ minWidth: 0 }}>
                     {summary.statusCounts.map((item) => {
                       const percent = Math.round(
                         (item.count / (totalStatusCount || 1)) * 100,
@@ -575,9 +621,9 @@ export function DashboardPage() {
                           sx={{
                             display: "grid",
                             gridTemplateColumns: "1fr auto auto",
-                            gap: 1.5,
+                            gap: 1.25,
                             alignItems: "center",
-                            py: 0.6,
+                            py: 0.45,
                             borderBottom: "1px dashed",
                             borderColor: "divider",
                             "&:last-child": { borderBottom: 0 },
@@ -594,7 +640,7 @@ export function DashboardPage() {
                                 height: 8,
                                 borderRadius: "50%",
                                 bgcolor:
-                                  statusColors[item.status] ?? "text.secondary",
+                                  statusColorMap[item.status] ?? "text.secondary",
                                 flexShrink: 0,
                               }}
                             />
@@ -604,7 +650,7 @@ export function DashboardPage() {
                               sx={{
                                 color: "text.primary",
                                 fontWeight: 500,
-                                fontSize: "0.875rem",
+                                fontSize: "0.85rem",
                               }}
                             >
                               {statusLabels[item.status] ?? item.status}
@@ -615,7 +661,7 @@ export function DashboardPage() {
                             sx={{
                               fontWeight: 700,
                               textAlign: "right",
-                              minWidth: 28,
+                              minWidth: 26,
                               fontVariantNumeric: "tabular-nums",
                             }}
                           >
@@ -626,7 +672,7 @@ export function DashboardPage() {
                             color="text.secondary"
                             sx={{
                               textAlign: "right",
-                              minWidth: 46,
+                              minWidth: 42,
                               fontVariantNumeric: "tabular-nums",
                             }}
                           >
@@ -638,11 +684,10 @@ export function DashboardPage() {
                   </Stack>
                 </Box>
               ) : (
-                <Box sx={{ py: 3, textAlign: "center" }}>
-                  <Typography color="text.secondary">
-                    ไม่มีรายการแจ้งในเดือนที่เลือก
-                  </Typography>
-                </Box>
+                <EmptyState
+                  message="ไม่มีรายการแจ้งในเดือนที่เลือก"
+                  sx={{ py: 1.5 }}
+                />
               )}
             </MainCard>
 

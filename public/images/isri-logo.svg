@@ -1,23 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <!-- Background circle -->
-  <circle cx="24" cy="24" r="22" fill="#1a1a2e" stroke="#6366f1" stroke-width="2"/>
-  
-  <!-- Building/Structure icon -->
-  <rect x="12" y="14" width="24" height="20" rx="2" fill="#6366f1" opacity="0.3"/>
-  <rect x="14" y="16" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="22" y="16" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="30" y="16" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="14" y="22" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="22" y="22" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="30" y="22" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="14" y="28" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="22" y="28" width="4" height="4" rx="1" fill="#6366f1"/>
-  <rect x="30" y="28" width="4" height="4" rx="1" fill="#6366f1"/>
-  
-  <!-- Safety shield/checkmark -->
-  <path d="M32 8 L38 12 L38 20 C38 26 34 30 32 32 C30 30 26 26 26 20 L26 12 L32 8Z" fill="#10b981" stroke="#059669" stroke-width="1.5"/>
-  <path d="M30 18 L32 20 L36 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  
-  <!-- Notification dot -->
-  <circle cx="38" cy="10" r="4" fill="#ef4444" stroke="white" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <!-- Top-left modular half (deep indigo-purple) -->
+  <path
+    d="M20 8H44V20L20 44H8V20A12 12 0 0 1 20 8Z"
+    fill="#4B3B86"
+  />
+  <!-- Bottom-right modular half (soft violet) -->
+  <path
+    d="M44 20H56V44A12 12 0 0 1 44 56H20V44L44 20Z"
+    fill="#9C79DF"
+  />
+  <!-- Central hospital cross -->
+  <rect x="27.5" y="18" width="9" height="28" rx="1.25" fill="#FFFFFF" />
+  <rect x="18" y="27.5" width="28" height="9" rx="1.25" fill="#FFFFFF" />
+  <!-- Warm gold accent mark (top-right) -->
+  <path
+    d="M49 8H51.5A4.5 4.5 0 0 1 56 12.5V15A2 2 0 0 1 54 17H49A2 2 0 0 1 47 15V10A2 2 0 0 1 49 8Z"
+    fill="#F4C56F"
+  />
 </svg>

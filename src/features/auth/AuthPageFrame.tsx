@@ -1,4 +1,3 @@
-import LocalHospitalRounded from "@mui/icons-material/LocalHospitalRounded";
 import VerifiedUserOutlined from "@mui/icons-material/VerifiedUserOutlined";
 import { Box, Stack, Typography } from "@mui/material";
 import type { PropsWithChildren } from "react";
@@ -14,15 +13,19 @@ function BrandMark({ inverse = false }: { inverse?: boolean }) {
         display: "grid",
         placeItems: "center",
         borderRadius: 2.5,
-        color: inverse ? "#FFFFFF" : "#4B3B86",
-        bgcolor: inverse ? "rgba(255,255,255,.14)" : "#F0ECF8",
+        bgcolor: inverse ? "#FFFFFF" : "#F0ECF8",
         border: inverse
-          ? "1px solid rgba(255,255,255,.32)"
+          ? "1px solid rgba(255,255,255,.4)"
           : "1px solid #E2DAF0",
-        backdropFilter: inverse ? "blur(12px)" : undefined,
+        boxShadow: inverse ? "0 6px 20px rgba(12,18,43,.28)" : undefined,
       }}
     >
-      <LocalHospitalRounded sx={{ fontSize: 25 }} />
+      <Box
+        component="img"
+        src="/images/isri-logo.svg"
+        alt=""
+        sx={{ width: 32, height: 32, display: "block" }}
+      />
     </Box>
   );
 }
