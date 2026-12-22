@@ -13,7 +13,7 @@ import { LimitedTextField } from "../../components/form/fields/LimitedTextField"
 import { actionNeedsNote } from "./workOrderWorkflowUi";
 
 const MAX_ATTACHMENTS = 3;
-const MAX_ATTACHMENT_SIZE = 3 * 1024 * 1024;
+const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
 const ATTACHMENT_ACCEPT = {
   "image/jpeg": [".jpg", ".jpeg"],
   "image/png": [".png"],
